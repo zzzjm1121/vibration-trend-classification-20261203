@@ -58,11 +58,22 @@ Pipeline
    contains the peak, found by walking back from the peak.
 7. Rise vs step: a rise needs a positive post-split slope in log space
    and the rise model to beat the step model by >0.03. Its onset is the
-   first departure above E + 0.75*sigma that is confirmed by a positive
-   slope over the next ~10 smoothed readings and by those readings
-   ending well above the baseline. The low threshold catches slow-
-   starting rises early; the slope confirmation rejects a flat level
-   switch, which crosses a low threshold but does not keep climbing.
+   first departure above E + 0.75*sigma (capped at half the total rise
+   E to L, so a modest rise still has a reachable threshold) that is
+   confirmed over the next ~10 smoothed readings: the next few readings
+   must stay above E + sigma, the least-squares slope over the window
+   must exceed 0.02 log/day, and the median of the last 3 readings of
+   the window must be above E + 2*sigma. The low departure threshold
+   catches a slow-starting rise early, while the slope test rejects a
+   departure that is really a level switch -- it crosses the low
+   threshold and stays high, so it passes the departure and end-level
+   tests, but its slope over the next 10 readings is ~0 because the
+   jump already happened, so the scan moves on instead of mistaking
+   the jump for the start of the climb. The end-level test confirms
+   the climb is real and sustained, not a brief excursion. With fewer
+   than 3 readings left in the window, the median of the remaining
+   readings above E + 2.5*sigma confirms instead; if no departure
+   confirms, the onset falls back to the rise model's split point.
    A step's onset is its split time.
 8. Rule C: if no change was confirmed, a clear upward departure only at
    the very end -- 2 to 5 elevated active readings, with the last active
